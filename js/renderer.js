@@ -101,6 +101,7 @@ export class Renderer {
     this.buildBall();
     this.buildGoalkeeper();
     this.buildStadium();
+    this.buildPlayers();
     this.setCamera('shooter');
     this.setStadium('day');
     this.handleResize();
