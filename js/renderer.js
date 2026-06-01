@@ -334,6 +334,7 @@ export class Renderer {
 
     this.crowdManager = new CrowdManager(this.scene);
     this.crowdManager.init();
+    this.buildPlayers();
   }
 
   clearLights() {
@@ -534,6 +535,137 @@ export class Renderer {
       particle.material.dispose();
     });
     this.particleMeshes = [];
+    this.resetCornerPlayers();
+  }
+
+  // ── Player figures ────────────────────────────────────────────────────────
+
+  createPlayerFigure(kitColor, x, y, z, name) {
+    const kitMat = new THREE.MeshPhongMaterial({ color: kitColor });
+    const skinMat = new THREE.MeshPhongMaterial({ color: 0xffd5a8 });
+    const stickMat = new THREE.MeshPhongMaterial({ color: 0x3d1f00 });
+    const group = new THREE.Group();
+
+    // Torso
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.65, 0.2), kitMat);
+    torso.position.y = 0.85;
+    torso.castShadow = true;
+    group.add(torso);
+
+    // Head
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 8), skinMat);
+    head.position.y = 1.5;
+    head.castShadow = true;
+    group.add(head);
+
+    // Legs
+    const legGeo = new THREE.BoxGeometry(0.15, 0.52, 0.14);
+    [-0.11, 0.11].forEach((lx) => {
+      const leg = new THREE.Mesh(legGeo, kitMat);
+      leg.position.set(lx, 0.27, 0);
+      leg.castShadow = true;
+      group.add(leg);
+    });
+
+    // Arms
+    const armGeo = new THREE.BoxGeometry(0.12, 0.44, 0.12);
+    [-0.27, 0.27].forEach((ax) => {
+      const arm = new THREE.Mesh(armGeo, kitMat);
+      arm.position.set(ax, 0.82, 0);
+      arm.castShadow = true;
+      group.add(arm);
+    });
+
+    // Hockey stick (held at right side)
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.88, 6), stickMat);
+    stick.rotation.z = 0.38;
+    stick.position.set(0.36, 0.46, 0.08);
+    group.add(stick);
+
+    group.position.set(x, y, z);
+    group.name = name;
+    this.scene.add(group);
+    return group;
+  }
+
+  buildPlayers() {
+    const attackerColor = 0x1a5fb4; // deep blue
+    const defenderColor = 0xf0f0f0; // white
+
+    // Injector on the backline, right side
+    const ip = CONFIG.corner.injectorPos;
+    this.injector = this.createPlayerFigure(attackerColor, ip.x, ip.y, ip.z, 'injector');
+    // Face toward stopper (pitch center)
+    this.injector.rotation.y = Math.atan2(ip.x, Math.abs(ip.z - CONFIG.corner.stopperPos.z));
+
+    // Stopper at the top of the D
+    const sp = CONFIG.corner.stopperPos;
+    this.stopper = this.createPlayerFigure(attackerColor, sp.x, sp.y, sp.z, 'stopper');
+    // Face toward goal
+    this.stopper.rotation.y = Math.PI;
+
+    // Four field defenders starting behind the goal
+    this.defenders = CONFIG.corner.defenderStart.map((pos, i) => {
+      const d = this.createPlayerFigure(defenderColor, pos.x, 0, pos.z, `defender${i}`);
+      // Face outward toward the shooter
+      d.rotation.y = 0;
+      return d;
+    });
+  }
+
+  animateInjection(progress) {
+    const t = THREE.MathUtils.clamp(progress, 0, 1);
+    const ip = CONFIG.corner.injectorPos;
+    const sp = CONFIG.corner.stopperPos;
+    // Ball travels on the ground from injector to stopper with a gentle roll
+    const x = ip.x + (sp.x - ip.x) * t;
+    const z = ip.z + (sp.z - ip.z) * t;
+    // Slight bounce to sell the ground pass
+    const y = CONFIG.ball.start.y + Math.sin(t * Math.PI * 4) * 0.04;
+    this.ball.position.set(x, y, z);
+    this.updateTrail(this.ball.position);
+  }
+
+  animateDefenderRush(progress) {
+    const t = easeOutCubic(THREE.MathUtils.clamp(progress, 0, 1));
+    this.defenders.forEach((defender, i) => {
+      const start = CONFIG.corner.defenderStart[i];
+      const end = CONFIG.corner.defenderEnd[i];
+      const x = start.x + (end.x - start.x) * t;
+      const z = start.z + (end.z - start.z) * t;
+      defender.position.set(x, 0, z);
+      // Lean forward while sprinting, upright when stopped
+      defender.rotation.x = t < 0.95 ? -0.18 * (1 - t) : 0;
+    });
+  }
+
+  animateStopTrap(progress) {
+    const t = THREE.MathUtils.clamp(progress, 0, 1);
+    // Settling bounce at the stopper position (decays quickly)
+    const decay = Math.max(0, 1 - t * 2.2);
+    const bounce = Math.sin(t * Math.PI * 3.5) * 0.14 * decay;
+    const { x, y, z } = CONFIG.ball.start;
+    this.ball.position.set(x, y + bounce, z);
+    this.updateTrail(this.ball.position);
+
+    // Stopper bends to trap the ball at the start, straightens up
+    this.stopper.rotation.x = -0.3 * Math.max(0, 1 - t * 3);
+  }
+
+  resetCornerPlayers() {
+    if (!this.injector) return;
+    const ip = CONFIG.corner.injectorPos;
+    this.injector.position.set(ip.x, ip.y, ip.z);
+    this.injector.rotation.set(0, Math.atan2(ip.x, Math.abs(ip.z - CONFIG.corner.stopperPos.z)), 0);
+
+    const sp = CONFIG.corner.stopperPos;
+    this.stopper.position.set(sp.x, sp.y, sp.z);
+    this.stopper.rotation.set(0, Math.PI, 0);
+
+    CONFIG.corner.defenderStart.forEach((pos, i) => {
+      this.defenders[i].position.set(pos.x, 0, pos.z);
+      this.defenders[i].rotation.set(0, 0, 0);
+    });
   }
 
   render() {

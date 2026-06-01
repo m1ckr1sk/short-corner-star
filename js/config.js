@@ -46,6 +46,8 @@ export const CONFIG = {
     SETTINGS: 'SETTINGS',
     ROLE_INTRO: 'ROLE_INTRO',
     ROUND_START: 'ROUND_START',
+    INJECTION: 'INJECTION',
+    STOP_TRAP: 'STOP_TRAP',
     ROUTINE_SELECT: 'ROUTINE_SELECT',
     AIMING: 'AIMING',
     IN_PLAY: 'IN_PLAY',
@@ -204,6 +206,27 @@ export const CONFIG = {
   },
   crowd: {
     fanColors: [0xff4d4d, 0x4d79ff, 0xffffff, 0x5ad66f],
+  },
+  corner: {
+    injectionDuration: 1.1,
+    stopTrapDuration: 0.65,
+    // Injector stands on the backline, right side (≥10 m from the nearest post)
+    injectorPos: { x: 5.2, y: 0, z: -12 },
+    // Stopper receives at the top of the D (ball.start position)
+    stopperPos: { x: 0, y: 0, z: 1 },
+    // Four field defenders start just behind the goal and rush out
+    defenderStart: [
+      { x: -1.5, z: -13.5 },
+      { x: -0.5, z: -13.5 },
+      { x:  0.5, z: -13.5 },
+      { x:  1.5, z: -13.5 },
+    ],
+    defenderEnd: [
+      { x: -2.6, z: -10.3 },
+      { x: -0.8, z:  -9.8 },
+      { x:  0.8, z:  -9.8 },
+      { x:  2.6, z: -10.3 },
+    ],
   },
 };
 

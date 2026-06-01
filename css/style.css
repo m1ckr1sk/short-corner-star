@@ -602,6 +602,17 @@ input[type="range"]::-webkit-slider-thumb:hover {
   font-size: 1.4rem;
 }
 
+.floating-banner.injection {
+  color: #7ab8ff;
+  border-color: rgba(122, 184, 255, 0.5);
+  letter-spacing: 0.06em;
+}
+
+.floating-banner.stop-trap {
+  color: #7ddc7a;
+  border-color: rgba(125, 220, 122, 0.5);
+}
+
 .floating-banner.hidden {
   display: none;
 }

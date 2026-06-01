@@ -37,6 +37,8 @@ export class Game {
     this.replayShotElapsed = 0;
     this.pendingResult = null;
     this.hasAudio = true;
+    this.injectionElapsed = 0;
+    this.stopTrapElapsed = 0;
   }
 
   async init() {
@@ -64,7 +66,7 @@ export class Game {
     document.getElementById('settings-btn').addEventListener('click', () => this.setState(CONFIG.states.SETTINGS));
     document.getElementById('settings-back-btn').addEventListener('click', () => this.setState(CONFIG.states.MENU));
     document.getElementById('role-intro-btn').addEventListener('click', () => this.startRound());
-    document.getElementById('start-round-btn').addEventListener('click', () => this.startRoutineSelect());
+    document.getElementById('start-round-btn').addEventListener('click', () => this.startInjection());
     document.getElementById('play-again-btn').addEventListener('click', () => this.startMatch());
     document.getElementById('main-menu-btn').addEventListener('click', () => this.setState(CONFIG.states.MENU));
     document.getElementById('audio-unlock').addEventListener('click', () => this.enableAudio(true));
@@ -165,6 +167,15 @@ export class Game {
       case CONFIG.states.ROUND_START:
         this.ui.showScreen('roundStartScreen');
         break;
+      case CONFIG.states.INJECTION:
+        this.ui.showScreen(null);
+        this.ui.showHUD('scoreboardHud');
+        this.ui.toggleInjectionBanner(true);
+        break;
+      case CONFIG.states.STOP_TRAP:
+        this.ui.toggleInjectionBanner(false);
+        this.ui.toggleStopBanner(true);
+        break;
       case CONFIG.states.ROUTINE_SELECT:
         this.ui.showScreen('routineSelectScreen');
         break;
@@ -220,6 +231,18 @@ export class Game {
 
   startRoutineSelect() {
     this.setState(CONFIG.states.ROUTINE_SELECT);
+  }
+
+  startInjection() {
+    this.injectionElapsed = 0;
+    this.renderer.setCamera('shooter');
+    this.audio.playWhistle();
+    this.setState(CONFIG.states.INJECTION);
+  }
+
+  startStopTrap() {
+    this.stopTrapElapsed = 0;
+    this.setState(CONFIG.states.STOP_TRAP);
   }
 
   onRoutineSelected(routineId) {
@@ -351,6 +374,25 @@ export class Game {
   }
 
   update(deltaTime) {
+    if (this.state === CONFIG.states.INJECTION) {
+      this.injectionElapsed += deltaTime;
+      const progress = Math.min(this.injectionElapsed / CONFIG.corner.injectionDuration, 1);
+      this.renderer.animateInjection(progress);
+      this.renderer.animateDefenderRush(progress);
+      if (progress >= 1) {
+        this.startStopTrap();
+      }
+    }
+
+    if (this.state === CONFIG.states.STOP_TRAP) {
+      this.stopTrapElapsed += deltaTime;
+      const progress = Math.min(this.stopTrapElapsed / CONFIG.corner.stopTrapDuration, 1);
+      this.renderer.animateStopTrap(progress);
+      if (progress >= 1) {
+        this.startRoutineSelect();
+      }
+    }
+
     if (this.state === CONFIG.states.AIMING) {
       this.aimTimeRemaining -= deltaTime;
       this.ui.setAimTimer(this.aimTimeRemaining);

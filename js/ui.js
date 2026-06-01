@@ -19,6 +19,8 @@ export class UI {
       aimTimer: document.getElementById('aim-timer'),
       replayBanner: document.getElementById('replay-banner'),
       fakeBanner: document.getElementById('fake-banner'),
+      injectionBanner: document.getElementById('injection-banner'),
+      stopBanner: document.getElementById('stop-banner'),
       audioUnlock: document.getElementById('audio-unlock'),
       menuScreen: document.getElementById('menu-screen'),
       settingsScreen: document.getElementById('settings-screen'),
@@ -48,6 +50,8 @@ export class UI {
     this.refs.aimReticle.classList.add('hidden');
     this.toggleReplayBanner(false);
     this.toggleFakeBanner(false);
+    this.toggleInjectionBanner(false);
+    this.toggleStopBanner(false);
   }
 
   updateScore(shooter, goalkeeper, roundLabel = '') {
@@ -125,6 +129,14 @@ export class UI {
 
   toggleFakeBanner(visible) {
     this.refs.fakeBanner.classList.toggle('hidden', !visible);
+  }
+
+  toggleInjectionBanner(visible) {
+    this.refs.injectionBanner.classList.toggle('hidden', !visible);
+  }
+
+  toggleStopBanner(visible) {
+    this.refs.stopBanner.classList.toggle('hidden', !visible);
   }
 
   setAudioPrompt(visible, text = 'Click to play with audio') {
