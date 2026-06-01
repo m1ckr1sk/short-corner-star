@@ -1,0 +1,665 @@
+/* ============================================================
+   Short Corner Star — Global Styles
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-bg:        #0a1628;
+  --color-surface:   #0f2044;
+  --color-border:    rgba(255, 255, 255, 0.1);
+  --color-primary:   #2563eb;
+  --color-primary-h: #3b7cf9;
+  --color-secondary: rgba(255, 255, 255, 0.08);
+  --color-text:      #e8eef8;
+  --color-muted:     #7a91b0;
+  --color-goal:      #ffd700;
+  --color-save:      #00e5ff;
+  --color-miss:      #888888;
+  --font-main:       'Segoe UI', system-ui, -apple-system, sans-serif;
+  --radius:          12px;
+  --radius-sm:       8px;
+  --shadow:          0 8px 32px rgba(0, 0, 0, 0.55);
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  user-select: none;
+}
+
+/* ============================================================
+   Canvas
+   ============================================================ */
+
+#game-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  cursor: crosshair;
+}
+
+/* ============================================================
+   Screen overlays
+   ============================================================ */
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  background: rgba(7, 14, 30, 0.82);
+  backdrop-filter: blur(4px);
+}
+
+.screen.hidden {
+  display: none;
+}
+
+/* ============================================================
+   Screen cards
+   ============================================================ */
+
+.screen-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 2.5rem 2.8rem;
+  max-width: 560px;
+  width: 92%;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.hero-card {
+  max-width: 480px;
+}
+
+.wide-card {
+  max-width: 680px;
+}
+
+.compact-card {
+  max-width: 380px;
+  padding: 2rem 2.2rem;
+}
+
+.translucent {
+  background: rgba(10, 22, 40, 0.78);
+}
+
+.settings-card {
+  max-width: 500px;
+  text-align: left;
+}
+
+/* ============================================================
+   Typography
+   ============================================================ */
+
+h1 {
+  font-size: 2.8rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #7ab8ff 0%, #ffffff 60%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.6rem;
+}
+
+h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 1.2rem;
+  color: #c8dcf8;
+}
+
+h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.eyebrow {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-muted);
+  margin-bottom: 0.5rem;
+}
+
+.screen-copy {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+  margin-bottom: 1.5rem;
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+
+button {
+  font-family: var(--font-main);
+  cursor: pointer;
+  border: none;
+  outline: none;
+  font-size: 0.95rem;
+  transition: background 0.18s, transform 0.12s, opacity 0.18s;
+}
+
+button:active {
+  transform: scale(0.96);
+}
+
+.primary-btn {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+  padding: 0.72rem 2rem;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.02em;
+}
+
+.primary-btn:hover {
+  background: var(--color-primary-h);
+}
+
+.secondary-btn {
+  background: var(--color-secondary);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  font-weight: 600;
+  padding: 0.72rem 1.8rem;
+  border-radius: var(--radius-sm);
+}
+
+.secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.button-row {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.button-row.centered {
+  justify-content: center;
+  margin-top: 1.6rem;
+}
+
+.button-row.wrap {
+  flex-wrap: wrap;
+}
+
+/* Toggle button group */
+.toggle-btn {
+  background: var(--color-secondary);
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.toggle-btn:hover {
+  color: var(--color-text);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.toggle-btn.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+/* ============================================================
+   Settings screen
+   ============================================================ */
+
+.settings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.setting-group label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+select {
+  font-family: var(--font-main);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  cursor: pointer;
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+select:focus {
+  outline: 2px solid var(--color-primary);
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  cursor: pointer;
+  transition: background 0.18s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  background: var(--color-primary-h);
+}
+
+/* ============================================================
+   Role intro screen
+   ============================================================ */
+
+.role-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.role-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 1.2rem 1rem;
+  text-align: left;
+}
+
+.role-card.shooter {
+  border-left: 3px solid #ff8f5a;
+}
+
+.role-card.keeper {
+  border-left: 3px solid #48d7ff;
+}
+
+.role-card h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.7rem;
+}
+
+.role-card p {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  line-height: 1.6;
+  margin-bottom: 0.2rem;
+}
+
+.role-card strong {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* ============================================================
+   Routine selection grid
+   ============================================================ */
+
+.routine-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.routine-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid #444;
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 0.8rem;
+  text-align: left;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background 0.15s, transform 0.12s, border-color 0.15s;
+}
+
+.routine-card:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.routine-card:active {
+  transform: translateY(0);
+}
+
+.routine-icon {
+  font-size: 1.4rem;
+}
+
+.routine-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.routine-desc {
+  font-size: 0.76rem;
+  color: var(--color-muted);
+  line-height: 1.45;
+}
+
+/* ============================================================
+   Result screen
+   ============================================================ */
+
+.result-text {
+  font-size: 4.5rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: 0.6rem;
+}
+
+.result-text.goal {
+  color: var(--color-goal);
+  text-shadow: 0 0 32px rgba(255, 215, 0, 0.7), 0 0 8px rgba(255, 215, 0, 0.5);
+}
+
+.result-text.save {
+  color: var(--color-save);
+  text-shadow: 0 0 32px rgba(0, 229, 255, 0.7), 0 0 8px rgba(0, 229, 255, 0.5);
+}
+
+.result-text.miss {
+  color: var(--color-miss);
+  text-shadow: none;
+}
+
+#result-subtext {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+/* ============================================================
+   Match end screen
+   ============================================================ */
+
+.round-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 1rem 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.round-history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.88rem;
+  color: var(--color-muted);
+  gap: 0.5rem;
+}
+
+.round-history-item strong {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+}
+
+.round-history-item strong:has(+ *),
+.round-history-item strong {
+  color: var(--color-text);
+}
+
+/* ============================================================
+   HUD elements
+   ============================================================ */
+
+.hud {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.hud.hidden {
+  display: none;
+}
+
+/* Scoreboard */
+#scoreboard-hud {
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(7, 14, 30, 0.72);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.35rem 1.2rem;
+  white-space: nowrap;
+}
+
+#scoreboard-text {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #c8dcf8;
+}
+
+/* Aiming HUD */
+#aim-hud {
+  inset: 0;
+  pointer-events: none;
+}
+
+#aim-timer {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-size: 1.0rem;
+  font-weight: 700;
+  color: #ffd166;
+  background: rgba(7, 14, 30, 0.7);
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+}
+
+/* Power bar */
+#power-bar-shell {
+  position: absolute;
+  right: 18px;
+  bottom: 60px;
+  width: 14px;
+  height: 120px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+#power-bar-fill {
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(to top, #ff4d4d, #ffd700);
+  border-radius: 6px;
+  transition: height 0.05s linear;
+}
+
+/* Aim reticle */
+#aim-reticle {
+  position: fixed;
+  width: 40px;
+  height: 40px;
+  border: 2px solid rgba(255, 60, 60, 0.85);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 30;
+}
+
+#aim-reticle.hidden {
+  display: none;
+}
+
+.reticle-line {
+  position: absolute;
+  background: rgba(255, 60, 60, 0.7);
+}
+
+.reticle-line.horizontal {
+  top: 50%;
+  left: -8px;
+  right: -8px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.reticle-line.vertical {
+  left: 50%;
+  top: -8px;
+  bottom: -8px;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+/* ============================================================
+   Floating banners
+   ============================================================ */
+
+.floating-banner {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(7, 14, 30, 0.78);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.45rem 1.3rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 25;
+}
+
+.floating-banner.fake {
+  color: #ffd166;
+  border-color: #ffd166;
+  font-size: 1.4rem;
+}
+
+.floating-banner.hidden {
+  display: none;
+}
+
+/* ============================================================
+   Audio unlock button
+   ============================================================ */
+
+.floating-button {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(37, 99, 235, 0.9);
+  color: #fff;
+  border: none;
+  padding: 0.55rem 1.4rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  z-index: 50;
+  pointer-events: all;
+}
+
+.floating-button:hover {
+  background: #3b7cf9;
+}
+
+.floating-button.hidden {
+  display: none;
+}
+
+/* ============================================================
+   Responsive tweaks
+   ============================================================ */
+
+@media (max-width: 600px) {
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.3rem; }
+
+  .screen-card { padding: 1.8rem 1.4rem; }
+
+  .role-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .routine-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .result-text {
+    font-size: 3rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .routine-grid {
+    grid-template-columns: 1fr;
+  }
+}

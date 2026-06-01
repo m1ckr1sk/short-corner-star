@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Short Corner Star</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <div id="scoreboard-hud" class="hud hidden">
+    <div id="scoreboard-text">Shooter 0 - GK 0 | Round 1 of 5</div>
+  </div>
+
+  <div id="aim-hud" class="hud hidden">
+    <div id="aim-timer">5.0s</div>
+    <div id="power-bar-shell">
+      <div id="power-bar-fill"></div>
+    </div>
+    <div id="aim-reticle" class="hidden">
+      <span class="reticle-line horizontal"></span>
+      <span class="reticle-line vertical"></span>
+    </div>
+  </div>
+
+  <div id="replay-banner" class="floating-banner hidden">Slow Motion Replay</div>
+  <div id="fake-banner" class="floating-banner hidden fake">FAKE!</div>
+  <button id="audio-unlock" class="floating-button hidden">Click to play with audio</button>
+
+  <section id="menu-screen" class="screen">
+    <div class="screen-card hero-card">
+      <p class="eyebrow">Two-player local hockey showdown</p>
+      <h1>Short Corner Star</h1>
+      <p class="screen-copy">One player picks the routine and fires. The other dives with A / D to own the goalmouth.</p>
+      <div class="button-row centered">
+        <button id="play-btn" class="primary-btn">Play Match</button>
+        <button id="settings-btn" class="secondary-btn">Settings</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="settings-screen" class="screen hidden">
+    <div class="screen-card settings-card">
+      <h2>Match Settings</h2>
+      <div class="settings-grid">
+        <div class="setting-group">
+          <label>Match format</label>
+          <div id="match-format-buttons" class="button-row wrap">
+            <button type="button" class="toggle-btn" data-match="3">Best of 3</button>
+            <button type="button" class="toggle-btn" data-match="5">Best of 5</button>
+            <button type="button" class="toggle-btn" data-match="7">Best of 7</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label for="stadium-select">Stadium</label>
+          <select id="stadium-select">
+            <option value="day">Day</option>
+            <option value="night">Night</option>
+            <option value="indoor">Indoor</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label for="speed-slider">Shot speed multiplier <span id="speed-value">100%</span></label>
+          <input id="speed-slider" type="range" min="50" max="150" step="1" />
+        </div>
+
+        <div class="setting-group">
+          <label>GK reaction difficulty</label>
+          <div id="difficulty-buttons" class="button-row wrap">
+            <button type="button" class="toggle-btn" data-difficulty="easy">Easy</button>
+            <button type="button" class="toggle-btn" data-difficulty="normal">Normal</button>
+            <button type="button" class="toggle-btn" data-difficulty="hard">Hard</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label for="crowd-slider">Crowd volume <span id="crowd-value">55%</span></label>
+          <input id="crowd-slider" type="range" min="0" max="100" step="1" />
+        </div>
+      </div>
+      <div class="button-row centered">
+        <button id="settings-back-btn" class="secondary-btn">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="role-intro-screen" class="screen hidden">
+    <div class="screen-card">
+      <h2>Round Roles</h2>
+      <div class="role-grid">
+        <div class="role-card shooter">
+          <h3>Shooter</h3>
+          <p>Move the mouse to place the reticle on the goal.</p>
+          <p>Hold left mouse to charge power. Release to shoot.</p>
+        </div>
+        <div class="role-card keeper">
+          <h3>Goalkeeper</h3>
+          <p>Look away while the routine is selected.</p>
+          <p>Press <strong>A</strong> to dive left or <strong>D</strong> to dive right.</p>
+        </div>
+      </div>
+      <div class="button-row centered">
+        <button id="role-intro-btn" class="primary-btn">Continue</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="round-start-screen" class="screen hidden">
+    <div class="screen-card compact-card">
+      <h2 id="round-title">Round 1 of 5</h2>
+      <p id="round-score">Shooter 0 - Goalkeeper 0</p>
+      <div class="button-row centered">
+        <button id="start-round-btn" class="primary-btn">Start Round</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="routine-select-screen" class="screen hidden">
+    <div class="screen-card wide-card">
+      <h2>Select a Short Corner Routine</h2>
+      <p class="screen-copy">Shooter chooses quietly. Goalkeeper should look away.</p>
+      <div id="routine-grid" class="routine-grid"></div>
+    </div>
+  </section>
+
+  <section id="result-screen" class="screen hidden">
+    <div class="screen-card compact-card translucent">
+      <div id="result-text" class="result-text goal">GOAL!</div>
+      <p id="result-subtext">Shooter takes the round.</p>
+    </div>
+  </section>
+
+  <section id="match-end-screen" class="screen hidden">
+    <div class="screen-card">
+      <h2 id="match-end-title">Shooter Wins!</h2>
+      <p id="match-end-summary">Final score: 3 - 1</p>
+      <div id="match-end-rounds" class="round-history"></div>
+      <div class="button-row centered">
+        <button id="play-again-btn" class="primary-btn">Play Again</button>
+        <button id="main-menu-btn" class="secondary-btn">Main Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
